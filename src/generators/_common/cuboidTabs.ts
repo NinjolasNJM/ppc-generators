@@ -20,10 +20,12 @@ export type CuboidTabPlacement = {
 
 export type CuboidTabOptions = {
   baseDimensions?: Dimensions;
+  orientation?: "East" | "West" | "North" | "South";
   placements?: CuboidTabPlacement[];
   showFoldLine?: boolean;
   tabAngle?: number;
   tabType?: TabType;
+  tabColor?: string;
 };
 
 const defaultPlacements: CuboidTabPlacement[] = [
@@ -74,6 +76,18 @@ function makeWestCuboidFaces(
   };
 }
 
+function makeEastCuboidFaces(
+  [x, y]: Position,
+  [w, h, d]: Dimensions,
+  [baseW, , baseD]: Dimensions
+): ReturnType<typeof makeWestCuboidFaces> {
+  return {
+    right: { baseWidth: baseD, baseHeight: baseD, rectangle: [x + w, y + d, d, h] },
+    left: { baseWidth: baseD, baseHeight: baseD, rectangle: [x + w * 2 + d, y + d, d, h] },
+    back: { baseWidth: baseW, baseHeight: baseD, rectangle: [x, y + d, w, h] },
+  };
+}
+
 function makeTabRegion(
   [x, y, width, height]: Rectangle,
   edge: CuboidTabEdge,
@@ -117,12 +131,23 @@ export function drawCuboidTabs(
   dimensions: Dimensions,
   options: CuboidTabOptions = {}
 ) {
-  const faces = makeWestCuboidFaces(
-    position,
-    dimensions,
-    options.baseDimensions ?? dimensions
-  );
-  const placements = options.placements ?? defaultPlacements;
+  const orientation = options.orientation ?? "West";
+  // North and South need a rotated face layout. Until that is implemented,
+  // draw their tabs using the West layout in orange to make the limitation visible.
+  const unsupported = orientation === "North" || orientation === "South";
+  const faces = orientation === "East"
+    ? makeEastCuboidFaces(position, dimensions, options.baseDimensions ?? dimensions)
+    : makeWestCuboidFaces(position, dimensions, options.baseDimensions ?? dimensions);
+  const eastPlacements: CuboidTabPlacement[] = [
+    { face: "back", edge: "Top" },
+    { face: "back", edge: "Bottom" },
+    { face: "right", edge: "Top" },
+    { face: "right", edge: "Bottom" },
+    { face: "left", edge: "Top" },
+    { face: "left", edge: "Bottom" },
+    { face: "left", edge: "Right" },
+  ];
+  const placements = options.placements ?? (orientation === "East" ? eastPlacements : defaultPlacements);
 
   placements.forEach(({ face, edge }) => {
     const { baseHeight, baseWidth, rectangle } = faces[face];
@@ -133,12 +158,16 @@ export function drawCuboidTabs(
       baseHeight,
       dimensions[2]
     );
-    generator.drawTab(
-      region,
-      orientation,
+    const tabOptions: [boolean, number, TabType] = [
       options.showFoldLine ?? false,
       options.tabAngle ?? 45,
-      options.tabType ?? "Regular"
-    );
+      options.tabType ?? "Regular",
+    ];
+    const tabColor = unsupported ? "#ff9900" : options.tabColor;
+    if (tabColor) {
+      generator.drawTab(region, orientation, ...tabOptions, tabColor);
+    } else {
+      generator.drawTab(region, orientation, ...tabOptions);
+    }
   });
 }

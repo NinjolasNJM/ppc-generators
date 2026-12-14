@@ -36,7 +36,7 @@ function getTabGeometry(
   };
 }
 
-function drawTabOutline(page: CanvasWithContext, points: Point[]) {
+function drawTabOutline(page: CanvasWithContext, points: Point[], color?: string) {
   const [firstPoint] = points;
   if (!firstPoint) {
     return;
@@ -46,7 +46,7 @@ function drawTabOutline(page: CanvasWithContext, points: Point[]) {
     const from = points[i - 1];
     const to = points[i];
     if (from && to) {
-      drawLine(page, from, to);
+      drawLine(page, from, to, color ? { color } : undefined);
     }
   }
 }
@@ -56,7 +56,8 @@ function drawTabNorth(
   rectangle: Rectangle,
   showFoldLine: boolean,
   tabAngle: number,
-  tabType: TabType
+  tabType: TabType,
+  color?: string
 ) {
   //
   //    p2 ______ p3
@@ -81,16 +82,16 @@ function drawTabNorth(
 
   switch (tabType) {
     case "Regular":
-      drawTabOutline(page, [baseLeft, outerLeft, outerRight, baseRight]);
+      drawTabOutline(page, [baseLeft, outerLeft, outerRight, baseRight], color);
       break;
     case "Left":
-      drawTabOutline(page, [baseLeft, outerLeft, fullOuterRight]);
+      drawTabOutline(page, [baseLeft, outerLeft, fullOuterRight], color);
       break;
     case "Middle":
-      drawTabOutline(page, [fullOuterLeft, fullOuterRight]);
+      drawTabOutline(page, [fullOuterLeft, fullOuterRight], color);
       break;
     case "Right":
-      drawTabOutline(page, [fullOuterLeft, outerRight, baseRight]);
+      drawTabOutline(page, [fullOuterLeft, outerRight, baseRight], color);
       break;
   }
 
@@ -104,7 +105,8 @@ function drawTabEast(
   rectangle: Rectangle,
   showFoldLine: boolean,
   tabAngle: number,
-  tabType: TabType
+  tabType: TabType,
+  color?: string
 ) {
   //
   //  p1
@@ -134,16 +136,16 @@ function drawTabEast(
 
   switch (tabType) {
     case "Regular":
-      drawTabOutline(page, [baseTop, outerTop, outerBottom, baseBottom]);
+      drawTabOutline(page, [baseTop, outerTop, outerBottom, baseBottom], color);
       break;
     case "Left":
-      drawTabOutline(page, [baseTop, outerTop, fullOuterBottom]);
+      drawTabOutline(page, [baseTop, outerTop, fullOuterBottom], color);
       break;
     case "Middle":
-      drawTabOutline(page, [fullOuterTop, fullOuterBottom]);
+      drawTabOutline(page, [fullOuterTop, fullOuterBottom], color);
       break;
     case "Right":
-      drawTabOutline(page, [fullOuterTop, outerBottom, baseBottom]);
+      drawTabOutline(page, [fullOuterTop, outerBottom, baseBottom], color);
       break;
   }
 
@@ -157,7 +159,8 @@ function drawTabSouth(
   rectangle: Rectangle,
   showFoldLine: boolean,
   tabAngle: number,
-  tabType: TabType
+  tabType: TabType,
+  color?: string
 ) {
   // p4 +----------+ p1
   //     \         /
@@ -180,16 +183,16 @@ function drawTabSouth(
 
   switch (tabType) {
     case "Regular":
-      drawTabOutline(page, [baseLeft, outerLeft, outerRight, baseRight]);
+      drawTabOutline(page, [baseLeft, outerLeft, outerRight, baseRight], color);
       break;
     case "Left":
-      drawTabOutline(page, [baseLeft, outerLeft, fullOuterRight]);
+      drawTabOutline(page, [baseLeft, outerLeft, fullOuterRight], color);
       break;
     case "Middle":
-      drawTabOutline(page, [fullOuterLeft, fullOuterRight]);
+      drawTabOutline(page, [fullOuterLeft, fullOuterRight], color);
       break;
     case "Right":
-      drawTabOutline(page, [fullOuterLeft, outerRight, baseRight]);
+      drawTabOutline(page, [fullOuterLeft, outerRight, baseRight], color);
       break;
   }
 
@@ -203,7 +206,8 @@ function drawTabWest(
   rectangle: Rectangle,
   showFoldLine: boolean,
   tabAngle: number,
-  tabType: TabType
+  tabType: TabType,
+  color?: string
 ) {
   //
   // p4
@@ -231,16 +235,16 @@ function drawTabWest(
 
   switch (tabType) {
     case "Regular":
-      drawTabOutline(page, [baseTop, outerTop, outerBottom, baseBottom]);
+      drawTabOutline(page, [baseTop, outerTop, outerBottom, baseBottom], color);
       break;
     case "Left":
-      drawTabOutline(page, [baseTop, outerTop, fullOuterBottom]);
+      drawTabOutline(page, [baseTop, outerTop, fullOuterBottom], color);
       break;
     case "Middle":
-      drawTabOutline(page, [fullOuterTop, fullOuterBottom]);
+      drawTabOutline(page, [fullOuterTop, fullOuterBottom], color);
       break;
     case "Right":
-      drawTabOutline(page, [fullOuterTop, outerBottom, baseBottom]);
+      drawTabOutline(page, [fullOuterTop, outerBottom, baseBottom], color);
       break;
   }
 
@@ -280,20 +284,21 @@ export function drawTab(
   orientation: TabOrientation,
   showFoldLine: boolean = true,
   tabAngle: number = 45,
-  tabType: TabType = "Regular"
+  tabType: TabType = "Regular",
+  color?: string
 ) {
   switch (orientation) {
     case "North":
-      drawTabNorth(page, rectangle, showFoldLine, tabAngle, tabType);
+      drawTabNorth(page, rectangle, showFoldLine, tabAngle, tabType, color);
       break;
     case "East":
-      drawTabEast(page, rectangle, showFoldLine, tabAngle, tabType);
+      drawTabEast(page, rectangle, showFoldLine, tabAngle, tabType, color);
       break;
     case "South":
-      drawTabSouth(page, rectangle, showFoldLine, tabAngle, tabType);
+      drawTabSouth(page, rectangle, showFoldLine, tabAngle, tabType, color);
       break;
     case "West":
-      drawTabWest(page, rectangle, showFoldLine, tabAngle, tabType);
+      drawTabWest(page, rectangle, showFoldLine, tabAngle, tabType, color);
       break;
   }
 }

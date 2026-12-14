@@ -309,7 +309,8 @@ export class Generator {
     orientation: TabOrientation,
     showFoldLine?: boolean,
     tabAngle?: number,
-    tabType?: TabType
+    tabType?: TabType,
+    color?: string
   ): void {
     const currentPage = this.getCurrentPage();
     drawTab(
@@ -318,7 +319,8 @@ export class Generator {
       orientation,
       showFoldLine,
       tabAngle,
-      tabType
+      tabType,
+      color
     );
   }
 

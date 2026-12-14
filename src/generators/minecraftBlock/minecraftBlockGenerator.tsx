@@ -71,6 +71,7 @@ import { drawCross } from "./shapes/cross";
 import { drawDoubleCross } from "./shapes/doubleCross";
 import { drawCrop } from "./shapes/crop";
 import { drawBed } from "./shapes/bed";
+import { drawGate } from "./shapes/gate";
 
 const id = "minecraft-block";
 
@@ -145,7 +146,7 @@ const textures: TextureDef[] = allTextureDefs;
 function clearBlockFaces(generator: Generator): void {
   clearVariablesMatching(
     generator,
-    /^(?:Block|Slab|Stair|Fence|Wall|Door|Trapdoor|Snow|Cake|Shelf|Cross|DoubleCross|Crop|Bed)Face/
+    /^(?:Block|Slab|Stair|Fence|Wall|Door|Trapdoor|Snow|Cake|Shelf|Cross|DoubleCross|Crop|Bed|GateFace)/
   );
 }
 
@@ -232,6 +233,7 @@ const script: ScriptDef = (generator: Generator) => {
 
     generator.defineInputRowStart();
     const blockType = generator.defineAndGetSelectInput(typeName, [
+      "Fence Gate",
       "Block",
       "Slab",
       "Stair",
@@ -306,6 +308,10 @@ const script: ScriptDef = (generator: Generator) => {
       }
       case "Bed": {
         drawBed(generator, blockId, ox, oy, showFolds);
+        break;
+      }
+      case "Fence Gate": {
+        drawGate(generator, blockId, ox, oy, showFolds);
         break;
       }
     }

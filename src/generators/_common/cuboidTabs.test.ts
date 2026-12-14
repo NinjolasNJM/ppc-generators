@@ -129,4 +129,50 @@ describe("cuboidTabs", () => {
       "Left"
     );
   });
+
+  it("places East-facing cuboid tabs with the back face on the left", () => {
+    const generator = makeGenerator();
+
+    drawCuboidTabs(generator, [10, 20], [30, 40, 50], { orientation: "East" });
+
+    expect(generator.drawTab).toHaveBeenNthCalledWith(
+      1,
+      [10, 57.5, 30, 12.5],
+      "North",
+      false,
+      45,
+      "Regular",
+    );
+    expect(generator.drawTab).toHaveBeenNthCalledWith(
+      3,
+      [40, 57.5, 50, 12.5],
+      "North",
+      false,
+      45,
+      "Regular"
+    );
+    expect(generator.drawTab).toHaveBeenNthCalledWith(
+      7,
+      [40, 70, 7.5, 40],
+      "East",
+      false,
+      45,
+      "Regular"
+    );
+  });
+
+  it("marks North and South orientation tabs orange until their layouts are supported", () => {
+    const generator = makeGenerator();
+
+    drawCuboidTabs(generator, [0, 0], [16, 16, 16], { orientation: "North" });
+
+    expect(generator.drawTab).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.any(String),
+      false,
+      45,
+      "Regular",
+      "#ff9900"
+    );
+  });
 });
