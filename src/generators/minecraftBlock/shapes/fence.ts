@@ -2,6 +2,8 @@ import {
   type Generator,
   type Region,
 } from "@genroot/builder/modules/generator";
+import { drawCuboidFolds } from "../../_common/cuboidFolds";
+import { drawCuboidTabs } from "../../_common/cuboidTabs";
 import * as Face from "../face";
 
 type Faces = {
@@ -141,7 +143,8 @@ export function drawFence(
   blockId: string,
   ox: number,
   oy: number,
-  showFolds: boolean
+  showFolds: boolean,
+  drawImages = false
 ) {
   const regions = makeFaces(ox, oy);
 
@@ -390,9 +393,63 @@ export function drawFence(
     { rotate: 180.0 }
   );
 
-  generator.drawImage("Tabs-Fence", [ox - 32, oy - 1]);
+  if (drawImages) {
+    generator.drawImage("Tabs-Fence", [ox - 32, oy - 1]);
+    if (showFolds) {
+      generator.drawImage("Folds-Fence", [ox - 32, oy - 1]);
+    }
+    return;
+  }
+
+  const imageX = ox - 32;
+  const imageY = oy - 1;
+  const baseDimensions: [number, number, number] = [128, 128, 128];
+
+  drawCuboidTabs(generator, [imageX + 160, imageY + 97], [32, 128, 32], {
+    orientation: "West",
+    baseDimensions,
+  });
+  drawCuboidTabs(generator, [imageX + 31, imageY + 97], [48, 24, 16], {
+    orientation: "North",
+    baseDimensions,
+    maxHeight: 8,
+  });
+  drawCuboidTabs(generator, [imageX + 31, imageY + 209], [48, 24, 16], {
+    orientation: "North",
+    baseDimensions,
+    maxHeight: 8,
+  });
+  drawCuboidTabs(generator, [imageX + 352, imageY + 97], [96, 24, 16], {
+    orientation: "North",
+    baseDimensions,
+    maxHeight: 8,
+  });
+  drawCuboidTabs(generator, [imageX + 352, imageY + 209], [96, 24, 16], {
+    orientation: "North",
+    baseDimensions,
+    maxHeight: 8,
+  });
 
   if (showFolds) {
-    generator.drawImage("Folds-Fence", [ox - 32, oy - 1]);
+    drawCuboidFolds(generator, [imageX + 160, imageY + 97], [32, 128, 32], {
+      orientation: "West",
+      foldType: "light",
+    });
+    drawCuboidFolds(generator, [imageX + 31, imageY + 97], [48, 24, 16], {
+      orientation: "North",
+      foldType: "light",
+    });
+    drawCuboidFolds(generator, [imageX + 31, imageY + 209], [48, 24, 16], {
+      orientation: "North",
+      foldType: "light",
+    });
+    drawCuboidFolds(generator, [imageX + 352, imageY + 97], [96, 24, 16], {
+      orientation: "North",
+      foldType: "light",
+    });
+    drawCuboidFolds(generator, [imageX + 352, imageY + 209], [96, 24, 16], {
+      orientation: "North",
+      foldType: "light",
+    });
   }
 }

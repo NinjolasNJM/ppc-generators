@@ -233,6 +233,8 @@ const script: ScriptDef = (generator: Generator) => {
   generator.defineBooleanInput("Show Folds", true);
 
   const showFolds = generator.getBooleanInputValue("Show Folds") ?? false;
+  generator.defineBooleanInput("Draw Images", false);
+  const drawImages = generator.getBooleanInputValue("Draw Images") ?? false;
 
   for (let i = 1; i <= numberOfBlocks; i++) {
     const blockId = i.toString();
@@ -241,11 +243,10 @@ const script: ScriptDef = (generator: Generator) => {
 
     generator.defineInputRowStart();
     const blockType = generator.defineAndGetSelectInput(typeName, [
-      "Fence Gate",
+      "Fence",
       "Block",
       "Slab",
       "Stair",
-      "Fence",
       "Wall",
       "Door",
       "Trapdoor",
@@ -256,6 +257,7 @@ const script: ScriptDef = (generator: Generator) => {
       "Double Cross",
       "Crop",
       "Bed",
+      "Fence Gate",
     ]);
 
     const ox = 57;
@@ -275,7 +277,7 @@ const script: ScriptDef = (generator: Generator) => {
         break;
       }
       case "Fence": {
-        drawFence(generator, blockId, ox, oy, showFolds);
+        drawFence(generator, blockId, ox, oy, showFolds, drawImages);
         break;
       }
       case "Wall": {
