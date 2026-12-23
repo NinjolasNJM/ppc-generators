@@ -53,17 +53,17 @@ const gateParts: { rightRail: Cuboid; leftRail: Cuboid; rightGate: Cuboid; leftG
     orientation: "East",
   },
   rightGate: {
-    position: [100, 112],
+    position: [100, 120],
     dimensions: [48, 72, 16],
     orientation: "West",
   },
   leftGate: {
-    position: [244, 112],
+    position: [244, 120],
     dimensions: [48, 72, 16],
     orientation: "East",
   },
   togetherGate: {
-    position: [128, 112],
+    position: [128, 120],
     dimensions: [96, 72, 16],
     orientation: "West",
   },
@@ -221,7 +221,7 @@ export function drawGate(
     Face.drawFace(generator, backId, [2, 1, 12, 9], gateFaces.back);
 
     // Draws base cuboid and then has the insides of the gate drawn over it.
-    const [gx, gy] = [ox + 128, oy + 112];
+    const [gx, gy] = [ox + 128, oy + 120];
 
     const rightInnerFaces: RightInnerFaces = {
       bottom: [gx - 8, gy + 48, 32, 16],
@@ -246,13 +246,13 @@ export function drawGate(
       generator,
       rightId,
       [7, 8, 2, 3],
-      [gateFaces.right[0], rightInnerFaces.top[1] + rightInnerFaces.top[3] + 16, gateFaces.right[2], 24]
+      [gateFaces.right[0], gy + 128, gateFaces.right[2], 24]
     );
     Face.drawFace(
       generator,
       leftId,
       [7, 8, 2, 3],
-      [gateFaces.left[0], leftInnerFaces.top[1] + leftInnerFaces.top[3] + 16, gateFaces.left[2], 24]
+      [gateFaces.left[0], gy + 128, gateFaces.left[2], 24]
     );
 
 
@@ -314,13 +314,13 @@ export function drawGate(
       generator,
       rightId,
       [7, 8, 2, 3],
-      [rightGateFaces.right[0], rightInnerFaces.top[1] + rightInnerFaces.top[3] + 16, rightGateFaces.right[2], 24]
+      [rightGateFaces.right[0], ry + 128, rightGateFaces.right[2], 24]
     );
     Face.drawFace(
       generator,
       leftId,
       [7, 8, 2, 3],
-      [leftGateFaces.left[0], leftInnerFaces.top[1] + leftInnerFaces.top[3] + 16, leftGateFaces.left[2], 24]
+      [leftGateFaces.left[0], ly + 128, leftGateFaces.left[2], 24]
     );
   }
 
