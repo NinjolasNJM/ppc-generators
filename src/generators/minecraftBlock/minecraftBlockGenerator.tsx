@@ -49,6 +49,8 @@ import foldsFenceImage from "./images/Folds-Fence.png";
 import tabsFenceImage from "./images/Tabs-Fence.png";
 import tabsGateApartImage from "./images/Tabs-Gate-Apart.png";
 import tabsGateTogetherImage from "./images/Tabs-Gate-Together.png";
+import foldsGateApartImage from "./images/Folds-Gate-Apart.png";
+import foldsGateTogetherImage from "./images/Folds-Gate-Together.png";
 import foldsDoorImage from "./images/Folds-Door.png";
 import tabsDoorImage from "./images/Tabs-Door.png";
 import foldsTrapdoorImage from "./images/Folds-Trapdoor.png";
@@ -123,6 +125,8 @@ const images: ImageDef[] = [
   { id: "Tabs-Fence", url: tabsFenceImage.src },
   { id: "Tabs-Gate-Apart", url: tabsGateApartImage.src },
   { id: "Tabs-Gate-Together", url: tabsGateTogetherImage.src },
+  { id: "Folds-Gate-Apart", url: foldsGateApartImage.src },
+  { id: "Folds-Gate-Together", url: foldsGateTogetherImage.src },
   { id: "Folds-Door", url: foldsDoorImage.src },
   { id: "Tabs-Door", url: tabsDoorImage.src },
   { id: "Folds-Trapdoor", url: foldsTrapdoorImage.src },

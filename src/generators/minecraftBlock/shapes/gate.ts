@@ -205,9 +205,19 @@ export function drawGate(
   if (shape === "Together") {
     Face.drawFace(generator, topId, [2, 7, 12, 2], gateFaces.top);
     Face.drawFace(generator, bottomId, [2, 7, 12, 2], gateFaces.bottom);
-    Face.drawFace(generator, rightId, [7, 1, 2, 9], gateFaces.right);
+    Face.drawFace(
+      generator,
+      rightId,
+      [7, 1, 2, 3],
+      [gateFaces.right[0], gateFaces.right[1], gateFaces.right[2], 24]
+    );
     Face.drawFace(generator, frontId, [2, 1, 12, 9], gateFaces.front);
-    Face.drawFace(generator, leftId, [7, 1, 2, 9], gateFaces.left);
+    Face.drawFace(
+      generator,
+      leftId,
+      [7, 1, 2, 3],
+      [gateFaces.left[0], gateFaces.left[1], gateFaces.left[2], 24]
+    );
     Face.drawFace(generator, backId, [2, 1, 12, 9], gateFaces.back);
 
     // Draws base cuboid and then has the insides of the gate drawn over it.
@@ -232,11 +242,29 @@ export function drawGate(
     Face.drawFace(generator, leftId, [7, 4, 2, 3], leftInnerFaces.left);
     Face.drawFace(generator, topId, [10, 7, 4, 2], leftInnerFaces.top, { rotate: 90 });
 
+    Face.drawFace(
+      generator,
+      rightId,
+      [7, 8, 2, 3],
+      [gateFaces.right[0], rightInnerFaces.top[1] + rightInnerFaces.top[3] + 16, gateFaces.right[2], 24]
+    );
+    Face.drawFace(
+      generator,
+      leftId,
+      [7, 8, 2, 3],
+      [gateFaces.left[0], leftInnerFaces.top[1] + leftInnerFaces.top[3] + 16, gateFaces.left[2], 24]
+    );
+
 
   } else {
     Face.drawFace(generator, topId, [2, 7, 6, 2], rightGateFaces.top);
     Face.drawFace(generator, bottomId, [2, 7, 6, 2], rightGateFaces.bottom);
-    Face.drawFace(generator, rightId, [7, 1, 2, 9], rightGateFaces.right);
+    Face.drawFace(
+      generator,
+      rightId,
+      [7, 1, 2, 3],
+      [rightGateFaces.right[0], rightGateFaces.right[1], rightGateFaces.right[2], 24]
+    );
     Face.drawFace(generator, frontId, [2, 1, 6, 9], rightGateFaces.front);
     Face.drawFace(generator, leftId, [7, 1, 2, 9], rightGateFaces.left);
     Face.drawFace(generator, backId, [2, 1, 6, 9], rightGateFaces.back);
@@ -245,7 +273,12 @@ export function drawGate(
     Face.drawFace(generator, bottomId, [8, 7, 6, 2], leftGateFaces.bottom);
     Face.drawFace(generator, rightId, [7, 1, 2, 9], leftGateFaces.right);
     Face.drawFace(generator, frontId, [8, 1, 6, 9], leftGateFaces.front);
-    Face.drawFace(generator, leftId, [7, 1, 2, 9], leftGateFaces.left);
+    Face.drawFace(
+      generator,
+      leftId,
+      [7, 1, 2, 3],
+      [leftGateFaces.left[0], leftGateFaces.left[1], leftGateFaces.left[2], 24]
+    );
     Face.drawFace(generator, backId, [8, 1, 6, 9], leftGateFaces.back);
 
         // Draws base cuboid and then has the insides of the gate drawn over it.
@@ -276,6 +309,19 @@ export function drawGate(
     Face.drawFace(generator, bottomId, [10, 7, 4, 2], leftInnerFaces.bottom, { rotate: -90 });
     Face.drawFace(generator, leftId, [7, 4, 2, 3], leftInnerFaces.left);
     Face.drawFace(generator, topId, [10, 7, 4, 2], leftInnerFaces.top, { rotate: 90 });
+
+    Face.drawFace(
+      generator,
+      rightId,
+      [7, 8, 2, 3],
+      [rightGateFaces.right[0], rightInnerFaces.top[1] + rightInnerFaces.top[3] + 16, rightGateFaces.right[2], 24]
+    );
+    Face.drawFace(
+      generator,
+      leftId,
+      [7, 8, 2, 3],
+      [leftGateFaces.left[0], leftInnerFaces.top[1] + leftInnerFaces.top[3] + 16, leftGateFaces.left[2], 24]
+    );
   }
 
   // Keep the generated tab layout available as a fallback for later revisions.
@@ -308,11 +354,13 @@ export function drawGate(
     [ox - 32, oy - 1]
   );
 
-  // Gate folds will use their image overlays once those assets are ready.
-  // generator.drawImage(
-  //   shape === "Together" ? "Folds-Gate-Together" : "Folds-Gate-Apart",
-  //   [ox - 32, oy - 1]
-  // );
+  // Draw Folds
+  if (showFolds) {
+    generator.drawImage(
+      shape === "Together" ? "Folds-Gate-Together" : "Folds-Gate-Apart",
+      [ox - 32, oy - 1]
+    );
+  }
   // The previous generated fold layout is kept here as a reference until then.
   // drawCuboidFolds(generator, [ox, oy], rightRail.dimensions, {
   //   orientation: rightRail.orientation,

@@ -58,8 +58,8 @@ describe("drawGate", () => {
     const registeredRegions = vi.mocked(generator.defineRegionInput).mock.calls.map(
       ([region]) => region
     );
-    expect(registeredRegions[3]).toEqual([145, 168, 48, 72]);
-    expect(registeredRegions[9]).toEqual([337, 168, 48, 72]);
+    expect(registeredRegions[3]).toEqual([173, 144, 48, 72]);
+    expect(registeredRegions[9]).toEqual([365, 144, 48, 72]);
 
     const rightNetBounds = registeredRegions.slice(0, 6).reduce<[number, number]>(
       ([minX, maxX], [x, , width]) => [Math.min(minX, x), Math.max(maxX, x + width)],
@@ -70,10 +70,11 @@ describe("drawGate", () => {
       [Infinity, -Infinity]
     );
     expect(leftNetBounds[0] - rightNetBounds[1]).toBe(16);
-    expect((rightNetBounds[0] + leftNetBounds[1]) / 2).toBe(265);
+    expect((rightNetBounds[0] + leftNetBounds[1]) / 2).toBe(293);
     expect(generator.drawTab).not.toHaveBeenCalled();
     expect(generator.drawFoldLine).not.toHaveBeenCalled();
     expect(generator.drawImage).toHaveBeenCalledWith("Tabs-Gate-Apart", [25, 15]);
+    expect(generator.drawImage).toHaveBeenCalledWith("Folds-Gate-Apart", [25, 15]);
   });
 
   it("omits generated fold lines when Show Folds is off", () => {
@@ -83,15 +84,15 @@ describe("drawGate", () => {
 
     expect(generator.drawTab).not.toHaveBeenCalled();
     expect(generator.drawFoldLine).not.toHaveBeenCalled();
+    expect(generator.drawImage).not.toHaveBeenCalledWith("Folds-Gate-Apart", [25, 15]);
   });
 
-  it("uses the generator instance to fill the Together gate rectangle", () => {
+  it("draws Together fold artwork when Show Folds is on", () => {
     const generator = makeGenerator("Together");
 
-    drawGate(generator, "1", 57, 16, false);
+    drawGate(generator, "1", 57, 16, true);
 
-    expect(generator.drawImage).toHaveBeenCalledWith("Tabs-Gate-Together", [25, 15]);
-    expect(generator.fillRectangle).toHaveBeenCalledWith([153, 192, 16, 48], "#FFFFFF");
+    expect(generator.drawImage).toHaveBeenCalledWith("Folds-Gate-Together", [25, 15]);
   });
 
   it("draws each Together inner face at its custom location", () => {
@@ -100,12 +101,12 @@ describe("drawGate", () => {
     drawGate(generator, "1", 57, 16, false);
 
     for (const destination of [
-      [145, 200, 32, 16],
-      [153, 224, 16, 24],
-      [145, 256, 32, 16],
-      [257, 200, 32, 16],
-      [265, 224, 16, 24],
-      [257, 256, 32, 16],
+      [177, 176, 32, 16],
+      [185, 200, 16, 24],
+      [177, 232, 32, 16],
+      [289, 176, 32, 16],
+      [297, 200, 16, 24],
+      [289, 232, 32, 16],
     ]) {
       expect(generator.drawTexture).toHaveBeenCalledWith(
         "test-texture",
@@ -116,18 +117,49 @@ describe("drawGate", () => {
     }
   });
 
+  it("splits the Together side faces around the inner sections", () => {
+    const generator = makeGenerator("Together");
+
+    drawGate(generator, "1", 57, 16, false);
+
+    expect(generator.drawTexture).toHaveBeenCalledWith(
+      "test-texture",
+      [7, 1, 2, 3],
+      [185, 144, 16, 24],
+      expect.any(Object)
+    );
+    expect(generator.drawTexture).toHaveBeenCalledWith(
+      "test-texture",
+      [7, 8, 2, 3],
+      [185, 264, 16, 24],
+      expect.any(Object)
+    );
+    expect(generator.drawTexture).toHaveBeenCalledWith(
+      "test-texture",
+      [7, 1, 2, 3],
+      [297, 144, 16, 24],
+      expect.any(Object)
+    );
+    expect(generator.drawTexture).toHaveBeenCalledWith(
+      "test-texture",
+      [7, 8, 2, 3],
+      [297, 264, 16, 24],
+      expect.any(Object)
+    );
+  });
+
   it("draws inner faces on both Apart gate halves", () => {
     const generator = makeGenerator("Apart");
 
     drawGate(generator, "1", 57, 16, false);
 
     for (const destination of [
-      [121, 200, 32, 16],
-      [129, 224, 16, 24],
-      [121, 256, 32, 16],
-      [377, 200, 32, 16],
-      [385, 224, 16, 24],
-      [377, 256, 32, 16],
+      [149, 176, 32, 16],
+      [157, 200, 16, 24],
+      [149, 232, 32, 16],
+      [405, 176, 32, 16],
+      [413, 200, 16, 24],
+      [405, 232, 32, 16],
     ]) {
       expect(generator.drawTexture).toHaveBeenCalledWith(
         "test-texture",
@@ -136,5 +168,36 @@ describe("drawGate", () => {
         expect.any(Object)
       );
     }
+  });
+
+  it("splits the Apart side faces around the inner sections", () => {
+    const generator = makeGenerator("Apart");
+
+    drawGate(generator, "1", 57, 16, false);
+
+    expect(generator.drawTexture).toHaveBeenCalledWith(
+      "test-texture",
+      [7, 1, 2, 3],
+      [157, 144, 16, 24],
+      expect.any(Object)
+    );
+    expect(generator.drawTexture).toHaveBeenCalledWith(
+      "test-texture",
+      [7, 8, 2, 3],
+      [157, 264, 16, 24],
+      expect.any(Object)
+    );
+    expect(generator.drawTexture).toHaveBeenCalledWith(
+      "test-texture",
+      [7, 1, 2, 3],
+      [413, 144, 16, 24],
+      expect.any(Object)
+    );
+    expect(generator.drawTexture).toHaveBeenCalledWith(
+      "test-texture",
+      [7, 8, 2, 3],
+      [413, 264, 16, 24],
+      expect.any(Object)
+    );
   });
 });
