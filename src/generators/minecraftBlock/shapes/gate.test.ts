@@ -26,6 +26,7 @@ function makeGenerator(shape: "Apart" | "Together" = "Apart"): Generator {
     drawFoldLine: vi.fn(),
     fillRectangle: vi.fn(),
     drawTexture: vi.fn(),
+    drawImage: vi.fn(),
     getSelectInputValue: () => shape,
     getStringInputValue: (id: string) =>
       id.startsWith("GateFace") ? faceTextures : null,
@@ -70,8 +71,9 @@ describe("drawGate", () => {
     );
     expect(leftNetBounds[0] - rightNetBounds[1]).toBe(16);
     expect((rightNetBounds[0] + leftNetBounds[1]) / 2).toBe(265);
-    expect(generator.drawTab).toHaveBeenCalled();
-    expect(generator.drawFoldLine).toHaveBeenCalled();
+    expect(generator.drawTab).not.toHaveBeenCalled();
+    expect(generator.drawFoldLine).not.toHaveBeenCalled();
+    expect(generator.drawImage).toHaveBeenCalledWith("Tabs-Gate-Apart", [25, 15]);
   });
 
   it("omits generated fold lines when Show Folds is off", () => {
@@ -79,7 +81,7 @@ describe("drawGate", () => {
 
     drawGate(generator, "1", 57, 16, false);
 
-    expect(generator.drawTab).toHaveBeenCalled();
+    expect(generator.drawTab).not.toHaveBeenCalled();
     expect(generator.drawFoldLine).not.toHaveBeenCalled();
   });
 
@@ -88,6 +90,7 @@ describe("drawGate", () => {
 
     drawGate(generator, "1", 57, 16, false);
 
+    expect(generator.drawImage).toHaveBeenCalledWith("Tabs-Gate-Together", [25, 15]);
     expect(generator.fillRectangle).toHaveBeenCalledWith([153, 192, 16, 48], "#FFFFFF");
   });
 

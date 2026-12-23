@@ -1,6 +1,6 @@
 import { type Generator, type Region } from "@genroot/builder/modules/generator";
-import { drawCuboidFolds } from "../../_common/cuboidFolds";
-import { drawCuboidTabs } from "../../_common/cuboidTabs";
+// import { drawCuboidFolds } from "../../_common/cuboidFolds";
+// import { drawCuboidTabs } from "../../_common/cuboidTabs";
 import * as Face from "../face";
 
 type CuboidFaces = {
@@ -41,30 +41,29 @@ type Cuboid = {
 
 type GateShape = "Apart" | "Together";
 
-const size = 128;
 const gateParts: { rightRail: Cuboid; leftRail: Cuboid; rightGate: Cuboid; leftGate: Cuboid; togetherGate: Cuboid } = {
   rightRail: {
-    position: [0, 0],
+    position: [15, 112],
     dimensions: [16, 88, 16],
     orientation: "West",
   },
   leftRail: {
-    position: [344, 0],
+    position: [393, 112],
     dimensions: [16, 88, 16],
     orientation: "East",
   },
   rightGate: {
-    position: [72, 136],
+    position: [100, 112],
     dimensions: [48, 72, 16],
     orientation: "West",
   },
   leftGate: {
-    position: [216, 136],
+    position: [244, 112],
     dimensions: [48, 72, 16],
     orientation: "East",
   },
   togetherGate: {
-    position: [96, 136],
+    position: [128, 112],
     dimensions: [96, 72, 16],
     orientation: "West",
   },
@@ -116,6 +115,8 @@ export function drawGate(
   oy: number,
   showFolds: boolean
 ) {
+  // The gate fold artwork is not available yet, so folds are intentionally hidden.
+  void showFolds;
   const shapeId = `Block ${blockId} Shape`;
   generator.defineSelectInput(shapeId, ["Apart", "Together"]);
   const shape = generator.getSelectInputValue(shapeId) as GateShape | null;
@@ -210,15 +211,7 @@ export function drawGate(
     Face.drawFace(generator, backId, [2, 1, 12, 9], gateFaces.back);
 
     // Draws base cuboid and then has the insides of the gate drawn over it.
-    const [gx, gy] = [ox + 96, oy + 136];
-
-    generator.fillRectangle([gx, gy + 40, 16, 48], "#FFFFFF"); // cover right side
-    generator.fillRectangle([gx + 112, gy + 40, 16, 48], "#FFFFFF"); // cover left side
-
-    generator.fillRectangle([gx + 16, gy + 40, 32, 24], "#FFFFFF"); // right front
-    generator.fillRectangle([gx + 80, gy + 40, 32, 24], "#FFFFFF"); // left front
-    generator.fillRectangle([gx + 128, gy + 40, 32, 24], "#FFFFFF"); // right back
-    generator.fillRectangle([gx + 192, gy + 40, 32, 24], "#FFFFFF"); // left back
+    const [gx, gy] = [ox + 128, oy + 112];
 
     const rightInnerFaces: RightInnerFaces = {
       bottom: [gx - 8, gy + 48, 32, 16],
@@ -285,53 +278,63 @@ export function drawGate(
     Face.drawFace(generator, topId, [10, 7, 4, 2], leftInnerFaces.top, { rotate: 90 });
   }
 
-  drawCuboidTabs(generator, [ox, oy], rightRail.dimensions, {
-    orientation: rightRail.orientation,
-    baseDimensions: [size, size, size],
-  });
-  drawCuboidTabs(generator, [ox + 344, oy], leftRail.dimensions, {
-    orientation: leftRail.orientation,
-    baseDimensions: [size, size, size],
-  });
-  if (shape === "Together") {
-    drawCuboidTabs(generator, [ox + 96, oy + 136], togetherGate.dimensions, {
-      orientation: togetherGate.orientation,
-      baseDimensions: [size, size, size],
-    });
-  } else {
-    drawCuboidTabs(generator, [ox + rightGate.position[0], oy + 136], rightGate.dimensions, {
-      orientation: rightGate.orientation,
-      baseDimensions: [size, size, size],
-    });
-    drawCuboidTabs(generator, [ox + leftGate.position[0], oy + 136], leftGate.dimensions, {
-      orientation: leftGate.orientation,
-      baseDimensions: [size, size, size],
-    });
-  }
+  // Keep the generated tab layout available as a fallback for later revisions.
+  // Previous generated tab layout, retained while the image layouts are used:
+  // drawCuboidTabs(generator, [ox, oy], rightRail.dimensions, {
+  //   orientation: rightRail.orientation,
+  //   baseDimensions: [128, 128, 128],
+  // });
+  // drawCuboidTabs(generator, [ox + 344, oy], leftRail.dimensions, {
+  //   orientation: leftRail.orientation,
+  //   baseDimensions: [128, 128, 128],
+  // });
+  // if (shape === "Together") {
+  //   drawCuboidTabs(generator, [ox + 96, oy + 136], togetherGate.dimensions, {
+  //     orientation: togetherGate.orientation,
+  //     baseDimensions: [128, 128, 128],
+  //   });
+  // } else {
+  //   drawCuboidTabs(generator, [ox + rightGate.position[0], oy + 136], rightGate.dimensions, {
+  //     orientation: rightGate.orientation,
+  //     baseDimensions: [128, 128, 128],
+  //   });
+  //   drawCuboidTabs(generator, [ox + leftGate.position[0], oy + 136], leftGate.dimensions, {
+  //     orientation: leftGate.orientation,
+  //     baseDimensions: [128, 128, 128],
+  //   });
+  // }
+  generator.drawImage(
+    shape === "Together" ? "Tabs-Gate-Together" : "Tabs-Gate-Apart",
+    [ox - 32, oy - 1]
+  );
 
-  if (showFolds) {
-    drawCuboidFolds(generator, [ox, oy], rightRail.dimensions, {
-      orientation: rightRail.orientation,
-      foldType: "light",
-    });
-    drawCuboidFolds(generator, [ox + 344, oy], leftRail.dimensions, {
-      orientation: leftRail.orientation,
-      foldType: "light",
-    });
-    if (shape === "Together") {
-      drawCuboidFolds(generator, [ox + 96, oy + 136], togetherGate.dimensions, {
-        orientation: togetherGate.orientation,
-        foldType: "light",
-      });
-    } else {
-      drawCuboidFolds(generator, [ox + rightGate.position[0], oy + 136], rightGate.dimensions, {
-        orientation: rightGate.orientation,
-        foldType: "light",
-      });
-      drawCuboidFolds(generator, [ox + leftGate.position[0], oy + 136], leftGate.dimensions, {
-        orientation: leftGate.orientation,
-        foldType: "light",
-      });
-    }
-  }
+  // Gate folds will use their image overlays once those assets are ready.
+  // generator.drawImage(
+  //   shape === "Together" ? "Folds-Gate-Together" : "Folds-Gate-Apart",
+  //   [ox - 32, oy - 1]
+  // );
+  // The previous generated fold layout is kept here as a reference until then.
+  // drawCuboidFolds(generator, [ox, oy], rightRail.dimensions, {
+  //   orientation: rightRail.orientation,
+  //   foldType: "light",
+  // });
+  // drawCuboidFolds(generator, [ox + 344, oy], leftRail.dimensions, {
+  //   orientation: leftRail.orientation,
+  //   foldType: "light",
+  // });
+  // if (shape === "Together") {
+  //   drawCuboidFolds(generator, [ox + 96, oy + 136], togetherGate.dimensions, {
+  //     orientation: togetherGate.orientation,
+  //     foldType: "light",
+  //   });
+  // } else {
+  //   drawCuboidFolds(generator, [ox + rightGate.position[0], oy + 136], rightGate.dimensions, {
+  //     orientation: rightGate.orientation,
+  //     foldType: "light",
+  //   });
+  //   drawCuboidFolds(generator, [ox + leftGate.position[0], oy + 136], leftGate.dimensions, {
+  //     orientation: leftGate.orientation,
+  //     foldType: "light",
+  //   });
+  // }
 }
