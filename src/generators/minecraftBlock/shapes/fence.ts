@@ -65,6 +65,7 @@ const size = 128;
 const size2 = 16;
 const size3 = 24;
 const sizel = 96;
+const x0 = 160;
 const x1 = -1;
 const x2 = 320;
 const y1 = 96;
@@ -73,12 +74,12 @@ const y2 = 208;
 function makeFaces(ox: number, oy: number): Faces {
   return {
     // fence post
-    top: [ox + size + size / 4, oy + (size * 3) / 4, size / 4, size / 4],
-    bottom: [ox + size + size / 4, oy + size * 2, size / 4, size / 4],
-    right: [ox + size + size / 2, oy + size, size / 4, size],
-    front: [ox + size + size / 4, oy + size, size / 4, size],
-    left: [ox + size, oy + size, size / 4, size],
-    back: [ox + size + (size * 3) / 4, oy + size, size / 4, size],
+    top: [ox + x0 + size / 4, oy + (size * 3) / 4, size / 4, size / 4],
+    bottom: [ox + x0 + size / 4, oy + size * 2, size / 4, size / 4],
+    right: [ox + x0 + size / 2, oy + size, size / 4, size],
+    front: [ox + x0 + size / 4, oy + size, size / 4, size],
+    left: [ox + x0, oy + size, size / 4, size],
+    back: [ox + x0 + (size * 3) / 4, oy + size, size / 4, size],
     // short fence rail 1
     stop1: [ox + x1 + size2, oy + y1, sizel / 2, size2],
     sbottom1: [ox + x1 + size2, oy + y1 + size2 + size3, sizel / 2, size2],
@@ -138,13 +139,116 @@ function makeFaces(ox: number, oy: number): Faces {
   };
 }
 
+type RailDraw = {
+  face: "Top" | "Bottom" | "Right" | "Front" | "Left" | "Back";
+  source: Region;
+  destination: Region;
+  rotate?: number;
+};
+
+function shiftRegion([x, y, width, height]: Region, dx: number): Region {
+  return [x + dx, y, width, height];
+}
+
+function drawRailPair(
+  generator: Generator,
+  blockId: string,
+  regions: Faces,
+  type: string,
+  destinationX: number
+) {
+  const sourceAnchorX = type === "Long" ? x2 : x1;
+  const dx = destinationX - sourceAnchorX;
+  const rails: RailDraw[][] = type === "Long"
+    ? [
+        [
+          { face: "Top", source: [10, 7, 6, 2], destination: regions.ltop1 },
+          { face: "Bottom", source: [10, 7, 6, 2], destination: regions.lbottom1 },
+          { face: "Right", source: [7, 1, 2, 3], destination: regions.lright1 },
+          { face: "Front", source: [10, 1, 6, 3], destination: regions.lfront1 },
+          { face: "Left", source: [7, 1, 2, 3], destination: regions.lleft1 },
+          { face: "Back", source: [0, 1, 6, 3], destination: regions.lback1, rotate: 180 },
+          { face: "Top", source: [0, 7, 6, 2], destination: regions.l2top1 },
+          { face: "Bottom", source: [0, 7, 6, 2], destination: regions.l2bottom1 },
+          { face: "Front", source: [0, 1, 6, 3], destination: regions.l2front1 },
+          { face: "Back", source: [7, 1, 6, 3], destination: regions.l2back1, rotate: 180 },
+        ],
+        [
+          { face: "Top", source: [10, 7, 6, 2], destination: regions.ltop2 },
+          { face: "Bottom", source: [10, 7, 6, 2], destination: regions.lbottom2 },
+          { face: "Right", source: [7, 7, 2, 3], destination: regions.lright2 },
+          { face: "Front", source: [10, 7, 6, 3], destination: regions.lfront2 },
+          { face: "Left", source: [7, 7, 2, 3], destination: regions.lleft2 },
+          { face: "Back", source: [0, 7, 6, 3], destination: regions.lback2, rotate: 180 },
+          { face: "Top", source: [0, 7, 6, 2], destination: regions.l2top2 },
+          { face: "Bottom", source: [0, 7, 6, 2], destination: regions.l2bottom2 },
+          { face: "Front", source: [0, 7, 6, 3], destination: regions.l2front2 },
+          { face: "Back", source: [7, 7, 6, 3], destination: regions.l2back2, rotate: 180 },
+        ],
+      ]
+    : [
+        [
+          { face: "Top", source: [10, 7, 6, 2], destination: regions.stop1 },
+          { face: "Bottom", source: [10, 7, 6, 2], destination: regions.sbottom1 },
+          { face: "Right", source: [7, 1, 2, 3], destination: regions.sright1 },
+          { face: "Front", source: [10, 1, 6, 3], destination: regions.sfront1 },
+          { face: "Left", source: [7, 1, 2, 3], destination: regions.sleft1 },
+          { face: "Back", source: [0, 1, 6, 3], destination: regions.sback1, rotate: 180 },
+        ],
+        [
+          { face: "Top", source: [10, 7, 6, 2], destination: regions.stop2 },
+          { face: "Bottom", source: [10, 7, 6, 2], destination: regions.sbottom2 },
+          { face: "Right", source: [7, 7, 2, 3], destination: regions.sright2 },
+          { face: "Front", source: [10, 7, 6, 3], destination: regions.sfront2 },
+          { face: "Left", source: [7, 7, 2, 3], destination: regions.sleft2 },
+          { face: "Back", source: [0, 7, 6, 3], destination: regions.sback2, rotate: 180 },
+        ],
+      ];
+
+  for (const rail of rails) {
+    for (const draw of rail) {
+      Face.drawFace(
+        generator,
+        `FenceFace${draw.face}${blockId}`,
+        draw.source,
+        shiftRegion(draw.destination, dx),
+        draw.rotate === undefined ? undefined : { rotate: draw.rotate }
+      );
+    }
+  }
+}
+
+function drawRailTabsAndFolds(
+  generator: Generator,
+  position: [number, number],
+  type: string,
+  showFolds: boolean,
+  baseDimensions: [number, number, number]
+) {
+  const dimensions: [number, number, number] = [
+    type === "Long" ? sizel : sizel / 2,
+    size3,
+    size2,
+  ];
+  drawCuboidTabs(generator, position, dimensions, {
+    orientation: "North",
+    baseDimensions,
+    maxHeight: 8,
+  });
+  if (showFolds) {
+    drawCuboidFolds(generator, position, dimensions, {
+      orientation: "North",
+      foldType: "light",
+    });
+  }
+}
+
 export function drawFence(
   generator: Generator,
   blockId: string,
   ox: number,
   oy: number,
-  showFolds: boolean,
-  drawImages = false
+  showFolds: boolean
 ) {
   const regions = makeFaces(ox, oy);
 
@@ -191,264 +295,47 @@ export function drawFence(
     regions.back
   );
 
-  Face.drawFace(
-    generator,
-    "FenceFaceTop" + blockId,
-    [10, 7, 6, 2],
-    regions.stop1
+  const rightRailInputId = "Block " + blockId + " Right Rail Type";
+  const leftRailInputId = "Block " + blockId + " Left Rail Type";
+
+  const rightRailType = generator.getSelectInputValue(rightRailInputId) ?? "Short";
+  const leftRailType = generator.getSelectInputValue(leftRailInputId) ?? "Long";
+  const railControlHeight = y2 - y1 + size2 * 2 + size3 * 2;
+
+  generator.defineRegionInput(
+    [ox + x1, oy + y1, size, railControlHeight],
+    () => generator.setSelectInputValue(
+      rightRailInputId,
+      rightRailType === "Short" ? "Long" : "Short"
+    ),
+    rightRailInputId
   );
-  Face.drawFace(
-    generator,
-    "FenceFaceBottom" + blockId,
-    [10, 7, 6, 2],
-    regions.sbottom1
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceRight" + blockId,
-    [7, 1, 2, 3],
-    regions.sright1
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceFront" + blockId,
-    [10, 1, 6, 3],
-    regions.sfront1
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceLeft" + blockId,
-    [7, 1, 2, 3],
-    regions.sleft1
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceBack" + blockId,
-    [0, 1, 6, 3],
-    regions.sback1,
-    { rotate: 180.0 }
+  generator.defineRegionInput(
+    [ox + x2, oy + y1, size, railControlHeight],
+    () => generator.setSelectInputValue(
+      leftRailInputId,
+      leftRailType === "Short" ? "Long" : "Short"
+    ),
+    leftRailInputId
   );
 
-  Face.drawFace(
-    generator,
-    "FenceFaceTop" + blockId,
-    [10, 7, 6, 2],
-    regions.stop2
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceBottom" + blockId,
-    [10, 7, 6, 2],
-    regions.sbottom2
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceRight" + blockId,
-    [7, 7, 2, 3],
-    regions.sright2
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceFront" + blockId,
-    [10, 7, 6, 3],
-    regions.sfront2
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceLeft" + blockId,
-    [7, 7, 2, 3],
-    regions.sleft2
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceBack" + blockId,
-    [0, 7, 6, 3],
-    regions.sback2,
-    { rotate: 180.0 }
-  );
+  drawRailPair(generator, blockId, regions, rightRailType, x1);
+  drawRailPair(generator, blockId, regions, leftRailType, x2);
 
-  Face.drawFace(
-    generator,
-    "FenceFaceTop" + blockId,
-    [10, 7, 6, 2],
-    regions.ltop1
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceBottom" + blockId,
-    [10, 7, 6, 2],
-    regions.lbottom1
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceRight" + blockId,
-    [7, 1, 2, 3],
-    regions.lright1
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceFront" + blockId,
-    [10, 1, 6, 3],
-    regions.lfront1
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceLeft" + blockId,
-    [7, 1, 2, 3],
-    regions.lleft1
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceBack" + blockId,
-    [0, 1, 6, 3],
-    regions.lback1,
-    { rotate: 180.0 }
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceTop" + blockId,
-    [0, 7, 6, 2],
-    regions.l2top1
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceBottom" + blockId,
-    [0, 7, 6, 2],
-    regions.l2bottom1
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceFront" + blockId,
-    [0, 1, 6, 3],
-    regions.l2front1
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceBack" + blockId,
-    [7, 1, 6, 3],
-    regions.l2back1,
-    { rotate: 180.0 }
-  );
-
-  Face.drawFace(
-    generator,
-    "FenceFaceTop" + blockId,
-    [10, 7, 6, 2],
-    regions.ltop2
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceBottom" + blockId,
-    [10, 7, 6, 2],
-    regions.lbottom2
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceRight" + blockId,
-    [7, 7, 2, 3],
-    regions.lright2
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceFront" + blockId,
-    [10, 7, 6, 3],
-    regions.lfront2
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceLeft" + blockId,
-    [7, 7, 2, 3],
-    regions.lleft2
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceBack" + blockId,
-    [0, 7, 6, 3],
-    regions.lback2,
-    { rotate: 180.0 }
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceTop" + blockId,
-    [0, 7, 6, 2],
-    regions.l2top2
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceBottom" + blockId,
-    [0, 7, 6, 2],
-    regions.l2bottom2
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceFront" + blockId,
-    [0, 7, 6, 3],
-    regions.l2front2
-  );
-  Face.drawFace(
-    generator,
-    "FenceFaceBack" + blockId,
-    [7, 7, 6, 3],
-    regions.l2back2,
-    { rotate: 180.0 }
-  );
-
-  if (drawImages) {
-    generator.drawImage("Tabs-Fence", [ox - 32, oy - 1]);
-    if (showFolds) {
-      generator.drawImage("Folds-Fence", [ox - 32, oy - 1]);
-    }
-    return;
-  }
-
-  const imageX = ox - 32;
-  const imageY = oy - 1;
   const baseDimensions: [number, number, number] = [128, 128, 128];
 
-  drawCuboidTabs(generator, [imageX + 160, imageY + 97], [32, 128, 32], {
+  drawCuboidTabs(generator, [ox + x0, oy + 96], [32, 128, 32], {
     orientation: "West",
     baseDimensions,
   });
-  drawCuboidTabs(generator, [imageX + 31, imageY + 97], [48, 24, 16], {
-    orientation: "North",
-    baseDimensions,
-    maxHeight: 8,
-  });
-  drawCuboidTabs(generator, [imageX + 31, imageY + 209], [48, 24, 16], {
-    orientation: "North",
-    baseDimensions,
-    maxHeight: 8,
-  });
-  drawCuboidTabs(generator, [imageX + 352, imageY + 97], [96, 24, 16], {
-    orientation: "North",
-    baseDimensions,
-    maxHeight: 8,
-  });
-  drawCuboidTabs(generator, [imageX + 352, imageY + 209], [96, 24, 16], {
-    orientation: "North",
-    baseDimensions,
-    maxHeight: 8,
-  });
+  drawRailTabsAndFolds(generator, [ox + x1, oy + y1], rightRailType, showFolds, baseDimensions);
+  drawRailTabsAndFolds(generator, [ox + x1, oy + y2], rightRailType, showFolds, baseDimensions);
+  drawRailTabsAndFolds(generator, [ox + x2, oy + y1], leftRailType, showFolds, baseDimensions);
+  drawRailTabsAndFolds(generator, [ox + x2, oy + y2], leftRailType, showFolds, baseDimensions);
 
   if (showFolds) {
-    drawCuboidFolds(generator, [imageX + 160, imageY + 97], [32, 128, 32], {
+    drawCuboidFolds(generator, [ox + x0, oy + 96], [32, 128, 32], {
       orientation: "West",
-      foldType: "light",
-    });
-    drawCuboidFolds(generator, [imageX + 31, imageY + 97], [48, 24, 16], {
-      orientation: "North",
-      foldType: "light",
-    });
-    drawCuboidFolds(generator, [imageX + 31, imageY + 209], [48, 24, 16], {
-      orientation: "North",
-      foldType: "light",
-    });
-    drawCuboidFolds(generator, [imageX + 352, imageY + 97], [96, 24, 16], {
-      orientation: "North",
-      foldType: "light",
-    });
-    drawCuboidFolds(generator, [imageX + 352, imageY + 209], [96, 24, 16], {
-      orientation: "North",
       foldType: "light",
     });
   }
