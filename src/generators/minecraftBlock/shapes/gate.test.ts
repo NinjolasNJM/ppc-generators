@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { type Generator } from "@genroot/builder/modules/generator";
 import { encodeSelectedTextures } from "@genroot/builder/ui/texturePicker/selectedTexture";
-import { drawGate, makeFaces } from "./gate";
+import { customFenceGateSources, drawGate, makeFaces } from "./gate";
 
 const faceTextures = encodeSelectedTextures([
   {
@@ -85,6 +85,24 @@ describe("drawGate", () => {
     expect(generator.drawTab).not.toHaveBeenCalled();
     expect(generator.drawFoldLine).not.toHaveBeenCalled();
     expect(generator.drawImage).not.toHaveBeenCalledWith("Folds-Gate-Apart", [25, 15]);
+  });
+
+  it("uses the editable custom source map when custom gate mode is enabled", () => {
+    const generator = makeGenerator();
+    const previousSource = customFenceGateSources.rightRailTop!;
+    customFenceGateSources.rightRailTop = [1, 2, 3, 4];
+
+    try {
+      drawGate(generator, "1", 57, 16, false, true);
+      expect(generator.drawTexture).toHaveBeenCalledWith(
+        "test-texture",
+        [1, 2, 3, 4],
+        expect.any(Array),
+        expect.any(Object)
+      );
+    } finally {
+      customFenceGateSources.rightRailTop = previousSource;
+    }
   });
 
   it("draws Together fold artwork when Show Folds is on", () => {
