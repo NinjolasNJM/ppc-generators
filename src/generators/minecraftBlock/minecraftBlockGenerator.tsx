@@ -12,9 +12,11 @@ import { type Generator } from "@genroot/builder/modules/generator";
 import {
   encodeSelectedTexture,
   decodeSelectedTexture,
+  encodeSelectedTextures,
 } from "@genroot/builder/ui/texturePicker/selectedTexture";
 import {
   allTextureDefs,
+  findVersion,
   versionIdsBlocksFirst,
 } from "../_common/textures/textureVersions";
 import { TexturePicker } from "../_common/plugins/texturePicker/texturePicker";
@@ -76,6 +78,7 @@ import { drawDoubleCross } from "./shapes/doubleCross";
 import { drawCrop } from "./shapes/crop";
 import { drawBed } from "./shapes/bed";
 import { drawGate } from "./shapes/gate";
+import { drawLantern } from "./shapes/lantern";
 
 const id = "minecraft-block";
 
@@ -154,7 +157,7 @@ const textures: TextureDef[] = allTextureDefs;
 function clearBlockFaces(generator: Generator): void {
   clearVariablesMatching(
     generator,
-    /^(?:Block|Slab|Stair|Fence|Wall|Door|Trapdoor|Snow|Cake|Shelf|Cross|DoubleCross|Crop|Bed|GateFace)/
+    /^(?:Block|Slab|Stair|Fence|Wall|Door|Trapdoor|Snow|Cake|Shelf|Cross|DoubleCross|Crop|Bed|GateFace|LanternFace)/
   );
 }
 
@@ -233,9 +236,8 @@ const script: ScriptDef = (generator: Generator) => {
   generator.defineBooleanInput("Show Folds", true);
 
   const showFolds = generator.getBooleanInputValue("Show Folds") ?? false;
-  generator.defineBooleanInput("Custom Fence Gate", true);
-  const useCustomFenceGate =
-    generator.getBooleanInputValue("Custom Fence Gate") ?? true;
+  // generator.defineBooleanInput("Custom Fence Gate", true);
+  // const useCustomFenceGate = generator.getBooleanInputValue("Custom Fence Gate") ?? true;
 
   for (let i = 1; i <= numberOfBlocks; i++) {
     const blockId = i.toString();
@@ -243,12 +245,13 @@ const script: ScriptDef = (generator: Generator) => {
     const typeName = `Block ${blockId} Type`;
 
     generator.defineInputRowStart();
-    const blockType = generator.defineAndGetSelectInput(typeName, [
-      "Fence Gate",
+    const blockTypes = [
+      "Lantern",
       "Block",
       "Slab",
       "Stair",
       "Fence",
+      "Fence Gate",
       "Wall",
       "Door",
       "Trapdoor",
@@ -259,10 +262,42 @@ const script: ScriptDef = (generator: Generator) => {
       "Double Cross",
       "Crop",
       "Bed",
-    ]);
+    ];
+    generator.defineSelectInput(typeName, blockTypes);
+    if (generator.getSelectInputValue(typeName) === null) {
+      generator.setStringInputValue(
+        typeName,
+        blockId === "1" ? "Lantern" : "Fence Gate"
+      );
+    }
+    const blockType = generator.getSelectInputValue(typeName);
 
     const ox = 57;
     const oy = 16 + 400 * (i - 1);
+
+    // BEGIN TEMPORARY LANTERN DEFAULT TEXTURE SETUP
+    const textureVersion = versionId ? findVersion(versionId) : null;
+    const lanternFrame = textureVersion?.frames.find(
+      (frame) => frame.id === "lantern" || frame.id === "lantern_0"
+    );
+    if (blockType === "Lantern" && textureVersion && lanternFrame) {
+      const encodedDefaultTexture = encodeSelectedTextures([
+        {
+          textureDefId: textureVersion.textureDef.id,
+          frame: lanternFrame,
+          rotation: "Rot0",
+          flip: "None",
+          blend: null,
+        },
+      ]);
+      const faceIds = [`LanternFace${blockId}`];
+      for (const faceId of faceIds) {
+        if (generator.getStringInputValue(faceId) === null) {
+          generator.setStringInputValue(faceId, encodedDefaultTexture);
+        }
+      }
+    }
+    // END TEMPORARY LANTERN DEFAULT TEXTURE SETUP
 
     switch (blockType) {
       case "Block": {
@@ -322,7 +357,11 @@ const script: ScriptDef = (generator: Generator) => {
         break;
       }
       case "Fence Gate": {
-        drawGate(generator, blockId, ox, oy, showFolds, useCustomFenceGate);
+        drawGate(generator, blockId, ox, oy, showFolds, false);
+        break;
+      }
+      case "Lantern": {
+        drawLantern(generator, blockId, showFolds);
         break;
       }
     }
