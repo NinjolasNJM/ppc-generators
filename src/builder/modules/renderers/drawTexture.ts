@@ -615,7 +615,7 @@ export function drawTexture(
       ? rotateCenter(options.rotate)
       : rotateNone();
 
-  const drawNearestNeightbourOptions: DrawNearestNeighborOptions = {
+  const drawNearestNeighborOptions: DrawNearestNeighborOptions = {
     rotate,
     flip: options.flip,
     blend: options.blend,
@@ -652,7 +652,7 @@ export function drawTexture(
         dw,
         dh,
       },
-      drawNearestNeightbourOptions
+      drawNearestNeighborOptions
     );
   }
 }

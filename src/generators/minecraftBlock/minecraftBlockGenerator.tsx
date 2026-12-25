@@ -79,6 +79,7 @@ import { drawCrop } from "./shapes/crop";
 import { drawBed } from "./shapes/bed";
 import { drawGate } from "./shapes/gate";
 import { drawLantern } from "./shapes/lantern";
+import { drawChain } from "./shapes/chain";
 
 const id = "minecraft-block";
 
@@ -157,7 +158,7 @@ const textures: TextureDef[] = allTextureDefs;
 function clearBlockFaces(generator: Generator): void {
   clearVariablesMatching(
     generator,
-    /^(?:Block|Slab|Stair|Fence|Wall|Door|Trapdoor|Snow|Cake|Shelf|Cross|DoubleCross|Crop|Bed|GateFace|LanternFace)/
+    /^(?:Block|Slab|Stair|Fence|Wall|Door|Trapdoor|Snow|Cake|Shelf|Cross|DoubleCross|Crop|Bed|GateFace|LanternFace|ChainFace)/
   );
 }
 
@@ -246,6 +247,7 @@ const script: ScriptDef = (generator: Generator) => {
 
     generator.defineInputRowStart();
     const blockTypes = [
+      "Chain",
       "Lantern",
       "Block",
       "Slab",
@@ -267,7 +269,7 @@ const script: ScriptDef = (generator: Generator) => {
     if (generator.getSelectInputValue(typeName) === null) {
       generator.setStringInputValue(
         typeName,
-        blockId === "1" ? "Lantern" : "Fence Gate"
+        blockId === "1" ? "Chain" : "Fence Gate"
       );
     }
     const blockType = generator.getSelectInputValue(typeName);
@@ -298,6 +300,25 @@ const script: ScriptDef = (generator: Generator) => {
       }
     }
     // END TEMPORARY LANTERN DEFAULT TEXTURE SETUP
+
+    // BEGIN TEMPORARY CHAIN DEFAULT TEXTURE SETUP
+    const chainFrame = textureVersion?.frames.find((frame) => frame.id === "iron_chain");
+    if (blockType === "Chain" && textureVersion && chainFrame) {
+      const encodedChainTexture = encodeSelectedTextures([
+        {
+          textureDefId: textureVersion.textureDef.id,
+          frame: chainFrame,
+          rotation: "Rot0",
+          flip: "None",
+          blend: null,
+        },
+      ]);
+      const chainFaceId = `ChainFace${blockId}`;
+      if (generator.getStringInputValue(chainFaceId) === null) {
+        generator.setStringInputValue(chainFaceId, encodedChainTexture);
+      }
+    }
+    // END TEMPORARY CHAIN DEFAULT TEXTURE SETUP
 
     switch (blockType) {
       case "Block": {
@@ -362,6 +383,10 @@ const script: ScriptDef = (generator: Generator) => {
       }
       case "Lantern": {
         drawLantern(generator, blockId, showFolds);
+        break;
+      }
+      case "Chain": {
+        drawChain(generator, blockId, ox, oy, showFolds);
         break;
       }
     }
