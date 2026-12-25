@@ -15,10 +15,10 @@ type LanternFaces = {
 };
 
 // Keep these independent anchors easy to adjust while tuning the sheet layout.
-export const x1 = 137;
-export const y1 = 160;
-export const x2 = 161;
-export const y2 = 64;
+export const x1 = 80;
+export const y1 = 144;
+export const x2 = 104;
+export const y2 = 48;
 
 const bodyDimensions: Dimensions = [48, 56, 48];
 const topDimensions: Dimensions = [32, 16, 32];
@@ -118,11 +118,13 @@ function drawCuboid(
 export function drawLantern(
   generator: Generator,
   blockId: string,
+  ox: number,
+  oy: number,
   showFolds: boolean
 ) {
   const faceId = `LanternFace${blockId}`;
-  const bodyPosition: [number, number] = [x1, y1];
-  const topPosition: [number, number] = [x2, y2];
+  const bodyPosition: [number, number] = [ox + x1, oy + y1];
+  const topPosition: [number, number] = [ox + x2, oy + y2];
   const bodyFaces = makeFaces(bodyPosition, bodyDimensions, "West");
   Face.defineInputRegion(generator, faceId, bodyFaces.front);
 

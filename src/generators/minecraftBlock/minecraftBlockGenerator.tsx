@@ -382,7 +382,7 @@ const script: ScriptDef = (generator: Generator) => {
         break;
       }
       case "Lantern": {
-        drawLantern(generator, blockId, showFolds);
+        drawLantern(generator, blockId, ox, oy, showFolds);
         break;
       }
       case "Chain": {

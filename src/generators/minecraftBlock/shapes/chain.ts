@@ -15,6 +15,33 @@ const chainSourceStrips: { x: number; flip?: "Horizontal" }[] = [
   { x: 0, flip: "Horizontal" },
 ];
 
+function splitSourceStrip(sourceX: number, flipped: boolean) {
+  const firstPixel = Math.floor(sourceX);
+  const startsHalfway = sourceX - firstPixel === 0.5;
+
+  if (startsHalfway) {
+    return flipped
+      ? [
+          { sourceX: firstPixel + 1, destinationWidth: 8 },
+          { sourceX: firstPixel, destinationWidth: 4 },
+        ]
+      : [
+          { sourceX: firstPixel, destinationWidth: 4 },
+          { sourceX: firstPixel + 1, destinationWidth: 8 },
+        ];
+  }
+
+  return flipped
+    ? [
+        { sourceX: firstPixel + 1, destinationWidth: 4 },
+        { sourceX: firstPixel, destinationWidth: 8 },
+      ]
+    : [
+        { sourceX: firstPixel, destinationWidth: 8 },
+        { sourceX: firstPixel + 1, destinationWidth: 4 },
+      ];
+}
+
 export function drawChain(
   generator: Generator,
   blockId: string,
@@ -33,13 +60,16 @@ export function drawChain(
 
   const firstStripX = region[0] + (chainWidth - chainSourceStrips.length * chainStripWidth) / 2;
   chainSourceStrips.forEach(({ x, flip }, index) => {
-    Face.drawFace(
-      generator,
-      faceId,
-      [x, 0, 1.5, 16],
-      [firstStripX + index * chainStripWidth, region[1], chainStripWidth, chainWidth],
-      flip ? { flip } : undefined
-    );
+    let destinationX = firstStripX + index * chainStripWidth;
+    for (const part of splitSourceStrip(x, flip === "Horizontal")) {
+      Face.drawFace(
+        generator,
+        faceId,
+        [part.sourceX, 0, 1, 16],
+        [destinationX, region[1], part.destinationWidth, chainWidth]
+      );
+      destinationX += part.destinationWidth;
+    }
   });
 
   if (showFolds) {
