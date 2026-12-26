@@ -23,8 +23,8 @@ export function drawChain(
   Face.drawFace(generator, faceId, [1, 0, 1, 16], [sx + 8, oy + 128, 4, size]);
 
   // Source x 3, flipped: half of pixel 4, then pixel 3.
-  Face.drawFace(generator, faceId, [4, 0, 1, 16], [sx + 12, oy + 128, 4, size]);
-  Face.drawFace(generator, faceId, [3, 0, 1, 16], [sx + 16, oy + 128, 8, size]);
+  Face.drawFace(generator, faceId, [4, 0, 1, 16], [sx + 12, oy + 128, 4, size], { flip: "Horizontal" });
+  Face.drawFace(generator, faceId, [3, 0, 1, 16], [sx + 16, oy + 128, 8, size], { flip: "Horizontal" });
 
   // Source x 3: one full pixel, then half of the next pixel.
   Face.drawFace(generator, faceId, [3, 0, 1, 16], [sx + 24, oy + 128, 8, size]);
@@ -35,20 +35,20 @@ export function drawChain(
   Face.drawFace(generator, faceId, [2, 0, 1, 16], [sx + 40, oy + 128, 8, size]);
 
   // Source x 1.5, flipped: pixel 2, then half of pixel 1.
-  Face.drawFace(generator, faceId, [2, 0, 1, 16], [sx + 48, oy + 128, 8, size]);
-  Face.drawFace(generator, faceId, [1, 0, 1, 16], [sx + 56, oy + 128, 4, size]);
+  Face.drawFace(generator, faceId, [2, 0, 1, 16], [sx + 48, oy + 128, 8, size], { flip: "Horizontal" });
+  Face.drawFace(generator, faceId, [1, 0, 1, 16], [sx + 56, oy + 128, 4, size], { flip: "Horizontal" });
 
   // Source x 4.5: half of pixel 4, then pixel 5.
   Face.drawFace(generator, faceId, [4, 0, 1, 16], [sx + 60, oy + 128, 4, size]);
   Face.drawFace(generator, faceId, [5, 0, 1, 16], [sx + 64, oy + 128, 8, size]);
 
   // Source x 4.5, flipped: pixel 5, then half of pixel 4.
-  Face.drawFace(generator, faceId, [5, 0, 1, 16], [sx + 72, oy + 128, 8, size]);
-  Face.drawFace(generator, faceId, [4, 0, 1, 16], [sx + 80, oy + 128, 4, size]);
+  Face.drawFace(generator, faceId, [5, 0, 1, 16], [sx + 72, oy + 128, 8, size], { flip: "Horizontal" });
+  Face.drawFace(generator, faceId, [4, 0, 1, 16], [sx + 80, oy + 128, 4, size], { flip: "Horizontal" });
 
   // Source x 0, flipped: half of pixel 1, then pixel 0.
-  Face.drawFace(generator, faceId, [1, 0, 1, 16], [sx + 84, oy + 128, 4, size]);
-  Face.drawFace(generator, faceId, [0, 0, 1, 16], [sx + 88, oy + 128, 8, size]);
+  Face.drawFace(generator, faceId, [1, 0, 1, 16], [sx + 84, oy + 128, 4, size], { flip: "Horizontal" });
+  Face.drawFace(generator, faceId, [0, 0, 1, 16], [sx + 88, oy + 128, 8, size], { flip: "Horizontal" });
 
   if (showFolds) {
     for (let seam = 1; seam < 8; seam++) {

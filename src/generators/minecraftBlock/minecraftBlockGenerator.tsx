@@ -12,11 +12,9 @@ import { type Generator } from "@genroot/builder/modules/generator";
 import {
   encodeSelectedTexture,
   decodeSelectedTexture,
-  encodeSelectedTextures,
 } from "@genroot/builder/ui/texturePicker/selectedTexture";
 import {
   allTextureDefs,
-  findVersion,
   versionIdsBlocksFirst,
 } from "../_common/textures/textureVersions";
 import { TexturePicker } from "../_common/plugins/texturePicker/texturePicker";
@@ -247,8 +245,6 @@ const script: ScriptDef = (generator: Generator) => {
 
     generator.defineInputRowStart();
     const blockTypes = [
-      "Chain",
-      "Lantern",
       "Block",
       "Slab",
       "Stair",
@@ -260,65 +256,24 @@ const script: ScriptDef = (generator: Generator) => {
       "Snow Layers",
       "Cake",
       "Shelf",
+      "Bed",
+      "Lantern", 
+      "Chain",
       "Cross",
       "Double Cross",
       "Crop",
-      "Bed",
     ];
     generator.defineSelectInput(typeName, blockTypes);
     if (generator.getSelectInputValue(typeName) === null) {
       generator.setStringInputValue(
         typeName,
-        blockId === "1" ? "Chain" : "Fence Gate"
+        blockId === "1" ? "Lantern" : "Fence Gate"
       );
     }
     const blockType = generator.getSelectInputValue(typeName);
 
     const ox = 57;
     const oy = 16 + 400 * (i - 1);
-
-    // BEGIN TEMPORARY LANTERN DEFAULT TEXTURE SETUP
-    const textureVersion = versionId ? findVersion(versionId) : null;
-    const lanternFrame = textureVersion?.frames.find(
-      (frame) => frame.id === "lantern" || frame.id === "lantern_0"
-    );
-    if (blockType === "Lantern" && textureVersion && lanternFrame) {
-      const encodedDefaultTexture = encodeSelectedTextures([
-        {
-          textureDefId: textureVersion.textureDef.id,
-          frame: lanternFrame,
-          rotation: "Rot0",
-          flip: "None",
-          blend: null,
-        },
-      ]);
-      const faceIds = [`LanternFace${blockId}`];
-      for (const faceId of faceIds) {
-        if (generator.getStringInputValue(faceId) === null) {
-          generator.setStringInputValue(faceId, encodedDefaultTexture);
-        }
-      }
-    }
-    // END TEMPORARY LANTERN DEFAULT TEXTURE SETUP
-
-    // BEGIN TEMPORARY CHAIN DEFAULT TEXTURE SETUP
-    const chainFrame = textureVersion?.frames.find((frame) => frame.id === "iron_chain");
-    if (blockType === "Chain" && textureVersion && chainFrame) {
-      const encodedChainTexture = encodeSelectedTextures([
-        {
-          textureDefId: textureVersion.textureDef.id,
-          frame: chainFrame,
-          rotation: "Rot0",
-          flip: "None",
-          blend: null,
-        },
-      ]);
-      const chainFaceId = `ChainFace${blockId}`;
-      if (generator.getStringInputValue(chainFaceId) === null) {
-        generator.setStringInputValue(chainFaceId, encodedChainTexture);
-      }
-    }
-    // END TEMPORARY CHAIN DEFAULT TEXTURE SETUP
 
     switch (blockType) {
       case "Block": {
